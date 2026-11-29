@@ -40,7 +40,7 @@ async function bootstrap(): Promise<void> {
     .setTitle('FinTrack AI API')
     .setDescription(
       'API REST da plataforma de gestão financeira pessoal FinTrack AI. ' +
-      'A IA é estritamente consultiva — nunca executa transações financeiras de forma autônoma.',
+        'A IA é estritamente consultiva — nunca executa transações financeiras de forma autônoma.',
     )
     .setVersion('1.0')
     .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'access-token')

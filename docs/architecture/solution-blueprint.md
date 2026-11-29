@@ -121,6 +121,7 @@ O sistema será inicialmente implantado como uma aplicação backend principal, 
 ### Componentes
 
 **Frontend**
+
 - Next.js
 - React
 - TypeScript
@@ -128,6 +129,7 @@ O sistema será inicialmente implantado como uma aplicação backend principal, 
 - shadcn/ui
 
 **Backend**
+
 - Node.js
 - NestJS
 - Fastify Adapter
@@ -136,27 +138,32 @@ O sistema será inicialmente implantado como uma aplicação backend principal, 
 - DDD
 
 **Persistência**
+
 - PostgreSQL
 - Prisma ORM
 - Redis
 
 **Mensageria**
+
 - RabbitMQ
 - BullMQ para jobs com Redis
 
 **Inteligência Artificial**
+
 - OpenAI API
 - Camada de abstração de provedores
 - Structured Outputs
 - Controle de custos e tokens
 
 **Infraestrutura**
+
 - Docker
 - GitHub Actions
 - Microsoft Azure
 - Terraform
 
 **Observabilidade**
+
 - OpenTelemetry
 - Prometheus
 - Grafana
@@ -167,30 +174,39 @@ O sistema será inicialmente implantado como uma aplicação backend principal, 
 ## 4. Bounded Contexts e módulos
 
 ### Identity
+
 Responsável pela identidade, autenticação e autorização.
 
 ### User Management
+
 Responsável pelo perfil e preferências dos usuários.
 
 ### Accounts
+
 Responsável pelas contas financeiras e saldos.
 
 ### Transactions
+
 Responsável pelas receitas, despesas e transferências.
 
 ### Budget
+
 Responsável pelos orçamentos e limites financeiros.
 
 ### Goals
+
 Responsável pelos objetivos e acompanhamento de metas.
 
 ### Analytics
+
 Responsável pelos indicadores, relatórios e consolidação financeira.
 
 ### AI Assistant
+
 Responsável pela interação com modelos de inteligência artificial.
 
 ### Notifications
+
 Responsável pelos alertas e notificações.
 
 Cada módulo terá responsabilidades próprias e interfaces explícitas de comunicação.
@@ -199,38 +215,38 @@ Cada módulo terá responsabilidades próprias e interfaces explícitas de comun
 
 ## 5. Stack tecnológica definitiva
 
-| Camada | Tecnologia |
-|---|---|
-| Runtime | Node.js 22 LTS ou superior |
-| Linguagem | TypeScript |
-| Frontend | Next.js App Router |
-| UI | React 19.3 |
-| Estilização | Tailwind CSS 4 |
-| Componentes | shadcn/ui |
-| Formulários | React Hook Form |
-| Validação | Zod |
-| Estado remoto | TanStack Query |
-| Estado local | Zustand, quando necessário |
-| Backend | NestJS |
-| HTTP | Fastify |
-| API | REST + OpenAPI |
-| ORM | Prisma ORM 7 |
-| Banco principal | PostgreSQL |
-| Cache | Redis |
-| Mensageria | RabbitMQ |
-| Background Jobs | BullMQ |
-| IA | OpenAI API |
-| Testes backend | Jest + Supertest |
-| Testes frontend | Vitest + Testing Library |
-| E2E | Playwright |
-| Monorepo | pnpm Workspaces + Turborepo |
-| Containers | Docker |
-| CI/CD | GitHub Actions |
-| Infraestrutura | Terraform |
-| Cloud | Microsoft Azure |
-| Logs | Pino |
-| Tracing | OpenTelemetry |
-| Métricas | Prometheus + Grafana |
+| Camada          | Tecnologia                  |
+| --------------- | --------------------------- |
+| Runtime         | Node.js 22 LTS ou superior  |
+| Linguagem       | TypeScript                  |
+| Frontend        | Next.js App Router          |
+| UI              | React 19.3                  |
+| Estilização     | Tailwind CSS 4              |
+| Componentes     | shadcn/ui                   |
+| Formulários     | React Hook Form             |
+| Validação       | Zod                         |
+| Estado remoto   | TanStack Query              |
+| Estado local    | Zustand, quando necessário  |
+| Backend         | NestJS                      |
+| HTTP            | Fastify                     |
+| API             | REST + OpenAPI              |
+| ORM             | Prisma ORM 7                |
+| Banco principal | PostgreSQL                  |
+| Cache           | Redis                       |
+| Mensageria      | RabbitMQ                    |
+| Background Jobs | BullMQ                      |
+| IA              | OpenAI API                  |
+| Testes backend  | Jest + Supertest            |
+| Testes frontend | Vitest + Testing Library    |
+| E2E             | Playwright                  |
+| Monorepo        | pnpm Workspaces + Turborepo |
+| Containers      | Docker                      |
+| CI/CD           | GitHub Actions              |
+| Infraestrutura  | Terraform                   |
+| Cloud           | Microsoft Azure             |
+| Logs            | Pino                        |
+| Tracing         | OpenTelemetry               |
+| Métricas        | Prometheus + Grafana        |
 
 As versões devem ser fixadas no lockfile e atualizadas por meio de processos controlados. Não utilizaremos versões experimentais em produção.
 
@@ -301,40 +317,42 @@ fintrack-ai/
 
 ## 7. Requisitos funcionais
 
-| ID | Requisito | Prioridade |
-|---|---|---|
-| RF-001 | Cadastro de usuário | Alta |
-| RF-002 | Autenticação e logout | Alta |
-| RF-003 | Recuperação de senha | Alta |
-| RF-004 | Cadastro de contas | Alta |
-| RF-005 | Cadastro de receitas | Alta |
-| RF-006 | Cadastro de despesas | Alta |
-| RF-007 | Cadastro de categorias | Alta |
-| RF-008 | Dashboard financeiro | Alta |
-| RF-009 | Histórico de transações | Alta |
-| RF-010 | Filtros por período | Alta |
-| RF-011 | Transferências entre contas | Média |
-| RF-012 | Orçamentos mensais | Média |
-| RF-013 | Metas financeiras | Média |
-| RF-014 | Relatórios financeiros | Média |
-| RF-015 | Transações recorrentes | Média |
-| RF-016 | Notificações | Média |
-| RF-017 | Categorização por IA | Média |
-| RF-018 | Assistente financeiro | Média |
-| RF-019 | Exportação de dados | Média |
-| RF-020 | Auditoria de operações | Alta |
+| ID     | Requisito                   | Prioridade |
+| ------ | --------------------------- | ---------- |
+| RF-001 | Cadastro de usuário         | Alta       |
+| RF-002 | Autenticação e logout       | Alta       |
+| RF-003 | Recuperação de senha        | Alta       |
+| RF-004 | Cadastro de contas          | Alta       |
+| RF-005 | Cadastro de receitas        | Alta       |
+| RF-006 | Cadastro de despesas        | Alta       |
+| RF-007 | Cadastro de categorias      | Alta       |
+| RF-008 | Dashboard financeiro        | Alta       |
+| RF-009 | Histórico de transações     | Alta       |
+| RF-010 | Filtros por período         | Alta       |
+| RF-011 | Transferências entre contas | Média      |
+| RF-012 | Orçamentos mensais          | Média      |
+| RF-013 | Metas financeiras           | Média      |
+| RF-014 | Relatórios financeiros      | Média      |
+| RF-015 | Transações recorrentes      | Média      |
+| RF-016 | Notificações                | Média      |
+| RF-017 | Categorização por IA        | Média      |
+| RF-018 | Assistente financeiro       | Média      |
+| RF-019 | Exportação de dados         | Média      |
+| RF-020 | Auditoria de operações      | Alta       |
 
 ---
 
 ## 8. Requisitos não funcionais
 
 ### Performance
+
 - APIs de leitura com objetivo de p95 inferior a 300 ms em ambiente de referência.
 - APIs de escrita com objetivo de p95 inferior a 500 ms em ambiente de referência.
 - Paginação em consultas de coleções.
 - Índices adequados para consultas financeiras.
 
 ### Segurança
+
 - Senhas armazenadas com hash Argon2id.
 - Autenticação segura.
 - Access tokens de curta duração.
@@ -346,12 +364,14 @@ fintrack-ai/
 - Auditoria de operações sensíveis.
 
 ### Disponibilidade
+
 - Meta inicial de disponibilidade mensal de 99,5%, sujeita à infraestrutura contratada.
 - Health checks.
 - Estratégia de recuperação de falhas.
 - Backups automatizados e testes de restauração.
 
 ### Escalabilidade
+
 - Backend stateless.
 - Processamento assíncrono.
 - Cache distribuído.
@@ -359,6 +379,7 @@ fintrack-ai/
 - Possibilidade de extração futura de módulos.
 
 ### Manutenibilidade
+
 - Clean Architecture.
 - SOLID.
 - Baixo acoplamento.
@@ -367,6 +388,7 @@ fintrack-ai/
 - ADRs.
 
 ### Privacidade
+
 - Conformidade com LGPD.
 - Minimização de dados.
 - Isolamento dos dados por usuário.
@@ -374,6 +396,7 @@ fintrack-ai/
 - Exportação e exclusão de dados conforme requisitos legais.
 
 ### Observabilidade
+
 - Logs estruturados.
 - Métricas técnicas e de negócio.
 - Distributed tracing.
@@ -437,4 +460,3 @@ Prefixo: `/api/v1`
 - **Fase 5:** Planejamento e relatórios.
 - **Fase 6:** Processamento assíncrono e IA.
 - **Fase 7:** DevOps e produção.
-

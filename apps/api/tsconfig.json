@@ -20,11 +20,7 @@
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
     "verbatimModuleSyntax": false,
-    "noEmit": false,
-    "paths": {
-      "@fintrack/database": ["../../packages/database/src/index.ts"],
-      "@fintrack/contracts": ["../../packages/contracts/src/index.ts"]
-    }
+    "noEmit": false
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist", "test"]

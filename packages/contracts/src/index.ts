@@ -97,7 +97,10 @@ export const CreateCategorySchema = z.object({
   name: z.string().min(2, 'Nome da categoria deve ter no mínimo 2 caracteres'),
   type: CategoryTypeSchema,
   icon: z.string().optional(),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Cor inválida').optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'Cor inválida')
+    .optional(),
   parentId: z.string().optional(),
 });
 export type CreateCategoryInput = z.infer<typeof CreateCategorySchema>;
@@ -125,4 +128,3 @@ export const CreateTransactionSchema = z.object({
   destinationAccountId: z.string().optional(), // obrigatório se type == TRANSFER
 });
 export type CreateTransactionInput = z.infer<typeof CreateTransactionSchema>;
-
