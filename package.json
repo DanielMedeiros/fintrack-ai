@@ -28,6 +28,9 @@
   },
   "pnpm": {
     "overrides": {
+      "@fastify/static": ">=10.1.2",
+      "deepmerge-ts": ">=8.0.0",
+      "effect": "^3.22.1",
       "fastify": ">=5.12.8",
       "glob": ">=14.0.4",
       "minimatch": ">=11.0.5"
