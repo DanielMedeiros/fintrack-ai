@@ -13,6 +13,36 @@ export const ApiErrorResponseSchema = z.object({
 export type ApiErrorResponse = z.infer<typeof ApiErrorResponseSchema>;
 
 // ==========================================
+// Money & Date Primitives
+// ==========================================
+export const MAX_AMOUNT_CENTS = 999_999_999;
+
+export const AmountCentsSchema = z
+  .number()
+  .int('O valor deve ser um número inteiro em centavos')
+  .positive('O valor deve ser maior que zero')
+  .max(MAX_AMOUNT_CENTS, `O valor máximo permitido é ${MAX_AMOUNT_CENTS} centavos`);
+
+export const SignedAmountCentsSchema = z
+  .number()
+  .int('O valor deve ser um número inteiro em centavos')
+  .min(-MAX_AMOUNT_CENTS, `O valor mínimo permitido é -${MAX_AMOUNT_CENTS} centavos`)
+  .max(MAX_AMOUNT_CENTS, `O valor máximo permitido é ${MAX_AMOUNT_CENTS} centavos`);
+
+export const DateOnlySchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Data deve estar no formato YYYY-MM-DD')
+  .refine((value) => {
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(Date.UTC(year!, month! - 1, day!));
+    return (
+      date.getUTCFullYear() === year &&
+      date.getUTCMonth() === month! - 1 &&
+      date.getUTCDate() === day
+    );
+  }, 'Data inválida no calendário');
+
+// ==========================================
 // Health & Diagnostics
 // ==========================================
 export const ComponentHealthStatusSchema = z.enum(['up', 'down']);
@@ -68,24 +98,28 @@ export const TokenResponseSchema = z.object({
 export type TokenResponse = z.infer<typeof TokenResponseSchema>;
 
 // ==========================================
-// Account Schemas
+// Financial Account Schemas
 // ==========================================
-export const AccountTypeSchema = z.enum([
-  'CHECKING',
-  'SAVINGS',
-  'INVESTMENT',
-  'CREDIT_CARD',
-  'CASH',
-]);
+export const AccountTypeSchema = z.enum(['CHECKING', 'SAVINGS', 'CASH', 'OTHER']);
 export type AccountType = z.infer<typeof AccountTypeSchema>;
 
 export const CreateAccountSchema = z.object({
-  name: z.string().min(2, 'Nome da conta deve ter pelo menos 2 caracteres'),
+  name: z.string().trim().min(1, 'Nome da conta é obrigatório').max(80),
   type: AccountTypeSchema,
-  initialBalance: z.number().int().default(0), // em centavos
-  currency: z.string().length(3).default('BRL'),
+  initialBalanceCents: SignedAmountCentsSchema.default(0),
 });
 export type CreateAccountInput = z.infer<typeof CreateAccountSchema>;
+
+export const UpdateAccountSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Nome da conta é obrigatório').max(80).optional(),
+    type: AccountTypeSchema.optional(),
+    initialBalanceCents: SignedAmountCentsSchema.optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'Informe ao menos um campo para atualização',
+  });
+export type UpdateAccountInput = z.infer<typeof UpdateAccountSchema>;
 
 // ==========================================
 // Category Schemas
@@ -94,37 +128,47 @@ export const CategoryTypeSchema = z.enum(['INCOME', 'EXPENSE']);
 export type CategoryType = z.infer<typeof CategoryTypeSchema>;
 
 export const CreateCategorySchema = z.object({
-  name: z.string().min(2, 'Nome da categoria deve ter no mínimo 2 caracteres'),
+  name: z.string().trim().min(1, 'Nome da categoria é obrigatório').max(60),
   type: CategoryTypeSchema,
-  icon: z.string().optional(),
   color: z
     .string()
-    .regex(/^#[0-9a-fA-F]{6}$/, 'Cor inválida')
+    .regex(/^#[0-9a-fA-F]{6}$/, 'Cor deve estar no formato hexadecimal (#RRGGBB)')
     .optional(),
-  parentId: z.string().optional(),
+  icon: z.string().trim().min(1).max(40).optional(),
 });
 export type CreateCategoryInput = z.infer<typeof CreateCategorySchema>;
+
+export const UpdateCategorySchema = z
+  .object({
+    name: z.string().trim().min(1, 'Nome da categoria é obrigatório').max(60).optional(),
+    color: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/, 'Cor deve estar no formato hexadecimal (#RRGGBB)')
+      .nullable()
+      .optional(),
+    icon: z.string().trim().min(1).max(40).nullable().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'Informe ao menos um campo para atualização',
+  });
+export type UpdateCategoryInput = z.infer<typeof UpdateCategorySchema>;
 
 // ==========================================
 // Transaction Schemas
 // ==========================================
-export const TransactionTypeSchema = z.enum(['INCOME', 'EXPENSE', 'TRANSFER']);
+export const TransactionTypeSchema = z.enum(['INCOME', 'EXPENSE']);
 export type TransactionType = z.infer<typeof TransactionTypeSchema>;
 
-export const TransactionStatusSchema = z.enum(['PENDING', 'COMPLETED', 'CANCELED']);
+export const TransactionStatusSchema = z.enum(['PENDING', 'SETTLED']);
 export type TransactionStatus = z.infer<typeof TransactionStatusSchema>;
 
 export const CreateTransactionSchema = z.object({
   accountId: z.string().min(1, 'Conta é obrigatória'),
-  categoryId: z.string().optional(),
+  categoryId: z.string().min(1, 'Categoria é obrigatória'),
   type: TransactionTypeSchema,
-  amount: z.number().int().positive('O valor da transação deve ser positivo (em centavos)'),
-  currency: z.string().length(3).default('BRL'),
-  status: TransactionStatusSchema.default('COMPLETED'),
-  issueDate: z.string().datetime(),
-  settlementDate: z.string().datetime().optional(),
-  description: z.string().min(1, 'Descrição é obrigatória'),
-  notes: z.string().optional(),
-  destinationAccountId: z.string().optional(), // obrigatório se type == TRANSFER
+  status: TransactionStatusSchema.default('SETTLED'),
+  amountCents: AmountCentsSchema,
+  occurredOn: DateOnlySchema,
+  description: z.string().trim().min(1, 'Descrição é obrigatória').max(200),
 });
 export type CreateTransactionInput = z.infer<typeof CreateTransactionSchema>;

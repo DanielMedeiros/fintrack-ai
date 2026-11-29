@@ -10,26 +10,23 @@ generator client {
 enum AccountType {
   CHECKING
   SAVINGS
-  INVESTMENT
-  CREDIT_CARD
   CASH
-}
-
-enum TransactionType {
-  INCOME
-  EXPENSE
-  TRANSFER
-}
-
-enum TransactionStatus {
-  PENDING
-  COMPLETED
-  CANCELED
+  OTHER
 }
 
 enum CategoryType {
   INCOME
   EXPENSE
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum TransactionStatus {
+  PENDING
+  SETTLED
 }
 
 enum GoalStatus {
@@ -55,86 +52,93 @@ model User {
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
-  accounts          Account[]
+  financialAccounts FinancialAccount[]
   categories        Category[]
   transactions      Transaction[]
+  auditEvents       AuditEvent[]
   budgets           Budget[]
   goals             FinancialGoal[]
   notifications     Notification[]
-  auditLogs         AuditLog[]
   aiConversations   AIConversation[]
 
   @@map("users")
 }
 
-model Account {
+model FinancialAccount {
+  id                  String        @id @default(cuid())
+  userId              String
+  name                String
+  type                AccountType
+  initialBalanceCents Int           @default(0)
+  archivedAt          DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions        Transaction[]
+
+  @@index([userId])
+  @@map("financial_accounts")
+}
+
+model Category {
   id           String        @id @default(cuid())
   userId       String
   name         String
-  type         AccountType
-  balance      BigInt        @default(0) // centavos
-  currency     String        @default("BRL")
-  isActive     Boolean       @default(true)
+  type         CategoryType
+  color        String?
+  icon         String?
+  isDefault    Boolean       @default(false)
+  archivedAt   DateTime?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions Transaction[]
-
-  @@index([userId])
-  @@index([userId, isActive])
-  @@map("accounts")
-}
-
-model Category {
-  id           String        @id @default(cuid())
-  userId       String?       // null = categoria global/padrão do sistema
-  name         String
-  type         CategoryType
-  icon         String?
-  color        String?
-  parentId     String?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-
-  user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  parent       Category?     @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
-  children     Category[]    @relation("CategoryHierarchy")
-  transactions Transaction[]
   budgets      Budget[]
 
+  @@unique([userId, name, type])
   @@index([userId])
-  @@index([userId, type])
   @@map("categories")
 }
 
 model Transaction {
-  id                         String            @id @default(cuid())
-  userId                     String
-  accountId                  String
-  categoryId                 String?
-  type                       TransactionType
-  amount                     BigInt            // em centavos (sempre valor absoluto positivo)
-  currency                   String            @default("BRL")
-  status                     TransactionStatus @default(COMPLETED)
-  issueDate                  DateTime
-  settlementDate             DateTime?
-  description                String
-  notes                      String?
-  counterpartyTransactionId  String?           // vinculação para transferências
-  createdAt                  DateTime          @default(now())
-  updatedAt                  DateTime          @updatedAt
+  id          String            @id @default(cuid())
+  userId      String
+  accountId   String
+  categoryId  String
+  type        TransactionType
+  status      TransactionStatus @default(SETTLED)
+  amountCents Int
+  occurredOn  DateTime          @db.Date
+  description String
+  deletedAt   DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
 
-  user                       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  account                    Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  category                   Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account     FinancialAccount  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  category    Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
-  @@index([userId])
-  @@index([accountId])
-  @@index([userId, issueDate])
+  @@index([userId, occurredOn])
+  @@index([userId, accountId])
   @@index([userId, categoryId])
-  @@index([counterpartyTransactionId])
   @@map("transactions")
+}
+
+model AuditEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  entity    String
+  entityId  String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("audit_events")
 }
 
 model Budget {
@@ -143,7 +147,7 @@ model Budget {
   categoryId  String
   month       Int
   year        Int
-  limitAmount BigInt   // em centavos
+  limitAmount Int
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -159,8 +163,8 @@ model FinancialGoal {
   id            String     @id @default(cuid())
   userId        String
   name          String
-  targetAmount  BigInt     // em centavos
-  currentAmount BigInt     @default(0) // em centavos
+  targetAmount  Int
+  currentAmount Int        @default(0)
   currency      String     @default("BRL")
   status        GoalStatus @default(IN_PROGRESS)
   deadline      DateTime?
@@ -189,24 +193,6 @@ model Notification {
   @@map("notifications")
 }
 
-model AuditLog {
-  id         String   @id @default(cuid())
-  userId     String?
-  action     String
-  resource   String
-  resourceId String?
-  payload    Json?
-  ipAddress  String?
-  createdAt  DateTime @default(now())
-
-  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  @@index([userId])
-  @@index([resource, resourceId])
-  @@index([createdAt])
-  @@map("audit_logs")
-}
-
 model AIConversation {
   id        String      @id @default(cuid())
   userId    String
@@ -224,7 +210,7 @@ model AIConversation {
 model AIMessage {
   id             String         @id @default(cuid())
   conversationId String
-  role           String         // "system" | "user" | "assistant"
+  role           String
   content        String
   tokenCount     Int?
   createdAt      DateTime       @default(now())
@@ -234,4 +220,3 @@ model AIMessage {
   @@index([conversationId])
   @@map("ai_messages")
 }
-

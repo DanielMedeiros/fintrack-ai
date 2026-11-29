@@ -1,7 +1,11 @@
 import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
-import { HealthModule } from './health/health.module';
+import { AccountsModule } from './accounts/accounts.module';
+import { AuditModule } from './audit/audit.module';
+import { CategoriesModule } from './categories/categories.module';
 import { PrismaModule } from './database/prisma.module';
+import { HealthModule } from './health/health.module';
+import { TransactionsModule } from './transactions/transactions.module';
 
 @Module({
   imports: [
@@ -21,7 +25,11 @@ import { PrismaModule } from './database/prisma.module';
       },
     }),
     PrismaModule,
+    AuditModule,
     HealthModule,
+    AccountsModule,
+    CategoriesModule,
+    TransactionsModule,
   ],
 })
 export class AppModule {}

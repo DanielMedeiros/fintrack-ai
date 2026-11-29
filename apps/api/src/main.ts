@@ -1,5 +1,4 @@
 import 'reflect-metadata';
-import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -23,15 +22,6 @@ async function bootstrap(): Promise<void> {
   // Desligamento gracioso
   app.enableShutdownHooks();
 
-  // Validação de entrada global (Zod no nível de DTO do NestJS)
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
-
   // Filtro global de exceções (RFC 7807)
   app.useGlobalFilters(new HttpExceptionFilter());
 
@@ -45,6 +35,9 @@ async function bootstrap(): Promise<void> {
     .setVersion('1.0')
     .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'access-token')
     .addTag('health', 'Monitoramento e disponibilidade')
+    .addTag('accounts', 'Contas financeiras e saldos calculados')
+    .addTag('categories', 'Categorias financeiras por usuário')
+    .addTag('transactions', 'Receitas, despesas e resumo financeiro')
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
