@@ -97,6 +97,75 @@ export const TokenResponseSchema = z.object({
 });
 export type TokenResponse = z.infer<typeof TokenResponseSchema>;
 
+export const RefreshTokenRequestSchema = z.object({
+  refreshToken: z.string().min(1, 'Refresh token é obrigatório'),
+});
+export type RefreshTokenRequest = z.infer<typeof RefreshTokenRequestSchema>;
+
+export const LogoutRequestSchema = z.object({
+  refreshToken: z.string().min(1).optional(),
+});
+export type LogoutRequest = z.infer<typeof LogoutRequestSchema>;
+
+export const ForgotPasswordRequestSchema = z.object({
+  email: z.string().email('E-mail inválido'),
+});
+export type ForgotPasswordRequest = z.infer<typeof ForgotPasswordRequestSchema>;
+
+export const ResetPasswordRequestSchema = z.object({
+  token: z.string().min(1, 'Token de recuperação é obrigatório'),
+  newPassword: z
+    .string()
+    .min(8, 'A senha deve conter no mínimo 8 caracteres')
+    .regex(/[A-Z]/, 'A senha deve conter ao menos uma letra maiúscula')
+    .regex(/[a-z]/, 'A senha deve conter ao menos uma letra minúscula')
+    .regex(/[0-9]/, 'A senha deve conter ao menos um número'),
+});
+export type ResetPasswordRequest = z.infer<typeof ResetPasswordRequestSchema>;
+
+export const UserProfileResponseSchema = z.object({
+  id: z.string(),
+  email: z.string().email(),
+  fullName: z.string(),
+  preferredCurrency: z.string().length(3),
+  timezone: z.string(),
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
+});
+export type UserProfileResponse = z.infer<typeof UserProfileResponseSchema>;
+
+export const UpdateUserProfileSchema = z
+  .object({
+    fullName: z
+      .string()
+      .trim()
+      .min(2, 'Nome completo deve ter no mínimo 2 caracteres')
+      .max(120)
+      .optional(),
+    preferredCurrency: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .length(3, 'Moeda deve ter 3 letras (ex.: BRL)')
+      .optional(),
+    timezone: z.string().trim().min(2).max(60).optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'Informe ao menos um campo para atualização',
+  });
+export type UpdateUserProfileInput = z.infer<typeof UpdateUserProfileSchema>;
+
+export const ChangePasswordRequestSchema = z.object({
+  currentPassword: z.string().min(1, 'Senha atual é obrigatória'),
+  newPassword: z
+    .string()
+    .min(8, 'A nova senha deve conter no mínimo 8 caracteres')
+    .regex(/[A-Z]/, 'A nova senha deve conter ao menos uma letra maiúscula')
+    .regex(/[a-z]/, 'A nova senha deve conter ao menos uma letra minúscula')
+    .regex(/[0-9]/, 'A nova senha deve conter ao menos um número'),
+});
+export type ChangePasswordRequest = z.infer<typeof ChangePasswordRequestSchema>;
+
 // ==========================================
 // Financial Account Schemas
 // ==========================================

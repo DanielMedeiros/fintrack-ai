@@ -35,6 +35,8 @@ async function bootstrap(): Promise<void> {
     .setVersion('1.0')
     .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'access-token')
     .addTag('health', 'Monitoramento e disponibilidade')
+    .addTag('auth', 'Autenticação, rotação de refresh token e recuperação de senha')
+    .addTag('users', 'Perfil e preferências do usuário autenticado')
     .addTag('accounts', 'Contas financeiras e saldos calculados')
     .addTag('categories', 'Categorias financeiras por usuário')
     .addTag('transactions', 'Receitas, despesas e resumo financeiro')

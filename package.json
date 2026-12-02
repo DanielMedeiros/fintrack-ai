@@ -29,17 +29,20 @@
   "pnpm": {
     "overrides": {
       "@fastify/static": ">=10.1.2",
+      "cross-spawn": ">=7.1.0",
       "deepmerge-ts": ">=8.0.0",
       "effect": "^3.22.1",
       "fastify": ">=5.12.8",
-      "glob": ">=14.0.4",
-      "minimatch": ">=11.0.5"
+      "glob": ">=14.0.6",
+      "minimatch": ">=11.0.8",
+      "terser": ">=5.51.3"
     },
     "onlyBuiltDependencies": [
       "@prisma/client",
       "@prisma/engines",
       "@scarf/scarf",
       "@swc/core",
+      "argon2",
       "prisma"
     ]
   }

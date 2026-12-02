@@ -52,16 +52,53 @@ model User {
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
-  financialAccounts FinancialAccount[]
-  categories        Category[]
-  transactions      Transaction[]
-  auditEvents       AuditEvent[]
-  budgets           Budget[]
-  goals             FinancialGoal[]
-  notifications     Notification[]
-  aiConversations   AIConversation[]
+  financialAccounts   FinancialAccount[]
+  categories          Category[]
+  transactions        Transaction[]
+  auditEvents         AuditEvent[]
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  budgets             Budget[]
+  goals               FinancialGoal[]
+  notifications       Notification[]
+  aiConversations     AIConversation[]
 
   @@map("users")
+}
+
+model RefreshToken {
+  id                String    @id @default(cuid())
+  userId            String
+  tokenHash         String    @unique
+  familyId          String
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  replacedByTokenId String?
+  userAgent         String?
+  ipAddress         String?
+  createdAt         DateTime  @default(now())
+
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
 }
 
 model FinancialAccount {
