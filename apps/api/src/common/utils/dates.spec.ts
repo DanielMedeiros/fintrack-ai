@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dateOnlySchema, fromDateOnly, toDateOnly } from './dates';
+import { advanceRecurrenceDate, dateOnlySchema, fromDateOnly, toDateOnly } from './dates';
 
 describe('dates utilities', () => {
   it('valida datas válidas no formato YYYY-MM-DD', () => {
@@ -20,5 +20,23 @@ describe('dates utilities', () => {
     expect(date.getUTCMonth()).toBe(10);
     expect(date.getUTCDate()).toBe(29);
     expect(toDateOnly(date)).toBe('2026-11-29');
+  });
+
+  it('avança datas de recorrência preservando fim de mês e anos bissextos', () => {
+    expect(toDateOnly(advanceRecurrenceDate(fromDateOnly('2026-01-31'), 'DAILY'))).toBe(
+      '2026-02-01',
+    );
+    expect(toDateOnly(advanceRecurrenceDate(fromDateOnly('2026-01-31'), 'WEEKLY'))).toBe(
+      '2026-02-07',
+    );
+    expect(toDateOnly(advanceRecurrenceDate(fromDateOnly('2026-01-31'), 'MONTHLY'))).toBe(
+      '2026-02-28',
+    );
+    expect(toDateOnly(advanceRecurrenceDate(fromDateOnly('2024-01-31'), 'MONTHLY'))).toBe(
+      '2024-02-29',
+    );
+    expect(toDateOnly(advanceRecurrenceDate(fromDateOnly('2024-02-29'), 'YEARLY'))).toBe(
+      '2025-02-28',
+    );
   });
 });

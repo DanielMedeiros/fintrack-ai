@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma, Transaction, TransactionType } from '@fintrack/database';
 import { AuditService } from '../audit/audit.service';
@@ -5,6 +6,7 @@ import { fromDateOnly, toDateOnly } from '../common/utils/dates';
 import { PrismaService } from '../database/prisma.service';
 import type {
   CreateTransactionDto,
+  CreateTransferDto,
   ListTransactionsQuery,
   SummaryQuery,
   UpdateTransactionDto,
@@ -12,6 +14,12 @@ import type {
 
 export interface TransactionResponse extends Omit<Transaction, 'occurredOn'> {
   occurredOn: string;
+}
+
+export interface TransferResponse {
+  transferGroupId: string;
+  outgoing: TransactionResponse;
+  incoming: TransactionResponse;
 }
 
 export interface PaginatedTransactionsResponse {
@@ -74,6 +82,78 @@ export class TransactionsService {
     return this.serialize(transaction);
   }
 
+  async createTransfer(userId: string, dto: CreateTransferDto): Promise<TransferResponse> {
+    if (dto.sourceAccountId === dto.destinationAccountId) {
+      throw new BadRequestException('A conta de destino deve ser diferente da conta de origem');
+    }
+
+    const [sourceAccount, destinationAccount] = await Promise.all([
+      this.prisma.financialAccount.findFirst({
+        where: { id: dto.sourceAccountId, userId, archivedAt: null },
+        select: { id: true },
+      }),
+      this.prisma.financialAccount.findFirst({
+        where: { id: dto.destinationAccountId, userId, archivedAt: null },
+        select: { id: true },
+      }),
+    ]);
+
+    if (!sourceAccount || !destinationAccount) {
+      throw new BadRequestException('Conta de origem ou destino inválida ou arquivada');
+    }
+
+    const transferGroupId = randomUUID();
+    const occurredOnDate = fromDateOnly(dto.occurredOn);
+
+    const [outgoing, incoming] = await this.prisma.$transaction([
+      this.prisma.transaction.create({
+        data: {
+          userId,
+          accountId: dto.sourceAccountId,
+          categoryId: null,
+          type: 'EXPENSE',
+          status: 'SETTLED',
+          amountCents: dto.amountCents,
+          occurredOn: occurredOnDate,
+          description: dto.description,
+          transferGroupId,
+        },
+      }),
+      this.prisma.transaction.create({
+        data: {
+          userId,
+          accountId: dto.destinationAccountId,
+          categoryId: null,
+          type: 'INCOME',
+          status: 'SETTLED',
+          amountCents: dto.amountCents,
+          occurredOn: occurredOnDate,
+          description: dto.description,
+          transferGroupId,
+        },
+      }),
+    ]);
+
+    await this.audit.record({
+      userId,
+      action: 'transaction.transfer_created',
+      entity: 'Transaction',
+      entityId: transferGroupId,
+      metadata: {
+        sourceAccountId: dto.sourceAccountId,
+        destinationAccountId: dto.destinationAccountId,
+        amountCents: dto.amountCents,
+        occurredOn: dto.occurredOn,
+      },
+    });
+
+    return {
+      transferGroupId,
+      outgoing: this.serialize(outgoing),
+      incoming: this.serialize(incoming),
+    };
+  }
+
   async list(userId: string, query: ListTransactionsQuery): Promise<PaginatedTransactionsResponse> {
     const where = this.buildWhere(userId, query);
     const skip = (query.page - 1) * query.pageSize;
@@ -121,9 +201,19 @@ export class TransactionsService {
       throw new NotFoundException('Transação não encontrada');
     }
 
+    if (existing.transferGroupId) {
+      throw new BadRequestException(
+        'Transferências não podem ser editadas parcialmente; exclua e crie uma nova transferência',
+      );
+    }
+
     const nextAccountId = dto.accountId ?? existing.accountId;
     const nextCategoryId = dto.categoryId ?? existing.categoryId;
     const nextType = dto.type ?? existing.type;
+
+    if (!nextCategoryId) {
+      throw new BadRequestException('Categoria é obrigatória para receitas e despesas');
+    }
 
     await this.assertReferences(userId, nextAccountId, nextCategoryId, nextType);
 
@@ -165,9 +255,26 @@ export class TransactionsService {
       throw new NotFoundException('Transação não encontrada');
     }
 
+    const now = new Date();
+    if (existing.transferGroupId) {
+      await this.prisma.transaction.updateMany({
+        where: { userId, transferGroupId: existing.transferGroupId, deletedAt: null },
+        data: { deletedAt: now },
+      });
+
+      await this.audit.record({
+        userId,
+        action: 'transaction.transfer_deleted',
+        entity: 'Transaction',
+        entityId: existing.transferGroupId,
+        metadata: { amountCents: existing.amountCents },
+      });
+      return;
+    }
+
     await this.prisma.transaction.update({
       where: { id: existing.id },
-      data: { deletedAt: new Date() },
+      data: { deletedAt: now },
     });
 
     await this.audit.record({
@@ -184,7 +291,10 @@ export class TransactionsService {
   }
 
   async summary(userId: string, query: SummaryQuery): Promise<TransactionsSummaryResponse> {
-    const where = this.buildWhere(userId, query);
+    const where: Prisma.TransactionWhereInput = {
+      ...this.buildWhere(userId, query),
+      transferGroupId: null, // transferências internas não inflam receitas/despesas do mês
+    };
 
     const grouped = await this.prisma.transaction.groupBy({
       by: ['type', 'status'],

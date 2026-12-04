@@ -16,6 +16,20 @@ export const createTransactionSchema = z.object({
 });
 export type CreateTransactionDto = z.infer<typeof createTransactionSchema>;
 
+export const createTransferSchema = z
+  .object({
+    sourceAccountId: z.string().min(1, 'Conta de origem é obrigatória'),
+    destinationAccountId: z.string().min(1, 'Conta de destino é obrigatória'),
+    amountCents: amountCentsSchema,
+    occurredOn: dateOnlySchema,
+    description: z.string().trim().min(1).max(200).default('Transferência entre contas'),
+  })
+  .refine((data) => data.sourceAccountId !== data.destinationAccountId, {
+    message: 'A conta de destino deve ser diferente da conta de origem',
+    path: ['destinationAccountId'],
+  });
+export type CreateTransferDto = z.infer<typeof createTransferSchema>;
+
 export const updateTransactionSchema = z
   .object({
     accountId: z.string().min(1).optional(),

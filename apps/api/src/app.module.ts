@@ -3,9 +3,12 @@ import { LoggerModule } from 'nestjs-pino';
 import { AccountsModule } from './accounts/accounts.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
+import { BudgetsModule } from './budgets/budgets.module';
 import { CategoriesModule } from './categories/categories.module';
 import { PrismaModule } from './database/prisma.module';
+import { GoalsModule } from './goals/goals.module';
 import { HealthModule } from './health/health.module';
+import { RecurringModule } from './recurring/recurring.module';
 import { TransactionsModule } from './transactions/transactions.module';
 import { UsersModule } from './users/users.module';
 
@@ -34,6 +37,9 @@ import { UsersModule } from './users/users.module';
     AccountsModule,
     CategoriesModule,
     TransactionsModule,
+    BudgetsModule,
+    GoalsModule,
+    RecurringModule,
   ],
 })
 export class AppModule {}

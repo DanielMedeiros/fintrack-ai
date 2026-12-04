@@ -19,6 +19,8 @@ import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import {
   type CreateTransactionDto,
   createTransactionSchema,
+  type CreateTransferDto,
+  createTransferSchema,
   type ListTransactionsQuery,
   listTransactionsQuerySchema,
   type SummaryQuery,
@@ -31,6 +33,7 @@ import {
   type TransactionResponse,
   TransactionsService,
   type TransactionsSummaryResponse,
+  type TransferResponse,
 } from './transactions.service';
 
 @ApiTags('transactions')
@@ -67,6 +70,16 @@ export class TransactionsController {
     @Param('id') id: string,
   ): Promise<TransactionResponse> {
     return this.transactionsService.get(user.id, id);
+  }
+
+  @Post('transfers')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Realiza uma transferência atômica entre duas contas do usuário' })
+  createTransfer(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ZodValidationPipe(createTransferSchema)) dto: CreateTransferDto,
+  ): Promise<TransferResponse> {
+    return this.transactionsService.createTransfer(user.id, dto);
   }
 
   @Post()

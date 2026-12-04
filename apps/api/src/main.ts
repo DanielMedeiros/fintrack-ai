@@ -39,7 +39,10 @@ async function bootstrap(): Promise<void> {
     .addTag('users', 'Perfil e preferências do usuário autenticado')
     .addTag('accounts', 'Contas financeiras e saldos calculados')
     .addTag('categories', 'Categorias financeiras por usuário')
-    .addTag('transactions', 'Receitas, despesas e resumo financeiro')
+    .addTag('transactions', 'Receitas, despesas, transferências e resumo financeiro')
+    .addTag('budgets', 'Orçamentos mensais por categoria')
+    .addTag('goals', 'Metas financeiras e aportes')
+    .addTag('recurring-transactions', 'Transações recorrentes e materialização')
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);

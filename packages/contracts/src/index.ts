@@ -241,3 +241,61 @@ export const CreateTransactionSchema = z.object({
   description: z.string().trim().min(1, 'Descrição é obrigatória').max(200),
 });
 export type CreateTransactionInput = z.infer<typeof CreateTransactionSchema>;
+
+export const CreateTransferSchema = z
+  .object({
+    sourceAccountId: z.string().min(1, 'Conta de origem é obrigatória'),
+    destinationAccountId: z.string().min(1, 'Conta de destino é obrigatória'),
+    amountCents: AmountCentsSchema,
+    occurredOn: DateOnlySchema,
+    description: z.string().trim().min(1).max(200).default('Transferência entre contas'),
+  })
+  .refine((data) => data.sourceAccountId !== data.destinationAccountId, {
+    message: 'A conta de destino deve ser diferente da conta de origem',
+    path: ['destinationAccountId'],
+  });
+export type CreateTransferInput = z.infer<typeof CreateTransferSchema>;
+
+// ==========================================
+// Budget Schemas
+// ==========================================
+export const CreateBudgetSchema = z.object({
+  categoryId: z.string().min(1, 'Categoria é obrigatória'),
+  month: z.number().int().min(1).max(12),
+  year: z.number().int().min(2000).max(2100),
+  limitAmountCents: AmountCentsSchema,
+});
+export type CreateBudgetInput = z.infer<typeof CreateBudgetSchema>;
+
+// ==========================================
+// Financial Goal Schemas
+// ==========================================
+export const GoalStatusSchema = z.enum(['IN_PROGRESS', 'COMPLETED', 'PAUSED']);
+export type GoalStatus = z.infer<typeof GoalStatusSchema>;
+
+export const CreateGoalSchema = z.object({
+  name: z.string().trim().min(1, 'Nome da meta é obrigatório').max(120),
+  targetAmountCents: AmountCentsSchema,
+  currentAmountCents: z.number().int().min(0).max(MAX_AMOUNT_CENTS).default(0),
+  currency: z.string().trim().toUpperCase().length(3).default('BRL'),
+  deadline: DateOnlySchema.optional(),
+});
+export type CreateGoalInput = z.infer<typeof CreateGoalSchema>;
+
+// ==========================================
+// Recurring Transaction Schemas
+// ==========================================
+export const RecurrenceFrequencySchema = z.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY']);
+export type RecurrenceFrequency = z.infer<typeof RecurrenceFrequencySchema>;
+
+export const CreateRecurringTransactionSchema = z.object({
+  accountId: z.string().min(1, 'Conta é obrigatória'),
+  categoryId: z.string().min(1, 'Categoria é obrigatória'),
+  type: TransactionTypeSchema,
+  amountCents: AmountCentsSchema,
+  description: z.string().trim().min(1, 'Descrição é obrigatória').max(200),
+  frequency: RecurrenceFrequencySchema,
+  startDate: DateOnlySchema,
+  endDate: DateOnlySchema.optional(),
+});
+export type CreateRecurringTransactionInput = z.infer<typeof CreateRecurringTransactionSchema>;
