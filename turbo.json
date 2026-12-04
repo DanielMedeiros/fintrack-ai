@@ -8,6 +8,6 @@
     },
     "dev": { "cache": false, "persistent": true },
     "lint": { "dependsOn": ["^lint"] },
-    "typecheck": { "dependsOn": ["^db:generate", "^build", "^typecheck"] }
+    "typecheck": { "dependsOn": ["db:generate", "^db:generate", "^build", "^typecheck"] }
   }
 }
