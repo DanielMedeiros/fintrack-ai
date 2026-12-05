@@ -9,12 +9,12 @@ Plataforma SaaS de gestão financeira pessoal inteligente. Projeto Full Stack Ty
 - **Fase 2 — Núcleo Financeiro (Backend):** ✅ Concluída (Contas Financeiras, Categorias por usuário com padrões automáticos, Transações `SETTLED`/`PENDING`, resumo do período, cálculo determinístico de saldos em centavos, isolamento multi-tenant via JWT, trilha de auditoria `AuditEvent` e suíte Vitest).
 - **Parte 1 — Identidade & Autenticação:** ✅ Concluída (Cadastro com Argon2id, Login JWT, Refresh Token com rotação e detecção de reuso por `familyId`, Logout, Recuperação/Redefinição de senha anti-enumeração, Rate Limiting e perfil `/api/v1/users/me`).
 - **Parte 2 — Core Financeiro (Avançado):** ✅ Concluída (Transferências pareadas entre contas com soft delete atômico, Orçamentos Mensais com status `OK`/`WARNING`/`EXCEEDED`, Metas Financeiras com aportes e conclusão automática, e Transações Recorrentes com materialização atômica).
-- **Parte 3 — Frontend (`apps/web`):** ⬜ Próxima etapa.
+- **Parte 3 — Frontend (`apps/web`):** ✅ Concluída (Next.js 16 App Router, Tailwind CSS 4, TanStack Query, React Hook Form + Zod, BFF seguro com cookies `HttpOnly` e renovação automática de refresh token, telas de Login, Cadastro, Dashboard, Contas + Transferências, Transações, Categorias, Orçamentos, Metas + Aportes, Recorrentes + Materialização e Perfil, além de testes Vitest + Testing Library).
 
 ## Stack Tecnológica
 
 - **Runtime & Monorepo:** Node.js 22 LTS+, pnpm 10+, Turborepo
-- **Frontend (`apps/web`):** Next.js (App Router), React 19, TypeScript
+- **Frontend (`apps/web`):** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, TanStack Query, React Hook Form, Zod, Lucide Icons, Vitest + Testing Library
 - **Backend (`apps/api`):** NestJS 11, Fastify Adapter, Swagger/OpenAPI 3.0, Pino (`nestjs-pino`), Argon2id (`argon2`)
 - **Persistência & Cache (`packages/database`):** PostgreSQL 17, Prisma ORM 6, Redis 7 (`ioredis`)
 - **Contratos & Validação (`packages/contracts`):** Zod 4
@@ -140,8 +140,9 @@ pnpm typecheck
 pnpm build
 pnpm audit
 
-# Testes unitários (apps/api — 25 testes)
+# Testes unitários (apps/api e apps/web)
 pnpm --filter @fintrack/api test
+pnpm --filter @fintrack/web test
 
 # Testes E2E contra PostgreSQL real (apps/api — auth, financial-core e advanced-financial-core)
 pnpm --filter @fintrack/api test:e2e
