@@ -81,6 +81,15 @@ export default function LoginPage() {
               {...register('password')}
             />
 
+            <div className="text-right">
+              <Link
+                href="/forgot-password"
+                className="text-xs font-medium text-emerald-700 hover:text-emerald-800 hover:underline"
+              >
+                Esqueci minha senha
+              </Link>
+            </div>
+
             <Button type="submit" disabled={isSubmitting} className="w-full">
               {isSubmitting ? 'Entrando...' : 'Entrar'}
             </Button>

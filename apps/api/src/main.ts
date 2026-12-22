@@ -43,6 +43,7 @@ async function bootstrap(): Promise<void> {
     .addTag('budgets', 'Orçamentos mensais por categoria')
     .addTag('goals', 'Metas financeiras e aportes')
     .addTag('recurring-transactions', 'Transações recorrentes e materialização')
+    .addTag('reports', 'Relatórios financeiros, analytics e exportação CSV')
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);

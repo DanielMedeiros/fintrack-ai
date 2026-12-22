@@ -20,6 +20,7 @@ const ALLOWED_PREFIXES = new Set([
   'budgets',
   'goals',
   'recurring-transactions',
+  'reports',
   'health',
 ]);
 
@@ -94,6 +95,27 @@ async function handleProxy(request: Request, context: RouteContext): Promise<Nex
       const noContent = new NextResponse(null, { status: 204 });
       if (refreshedTokens) setAuthCookies(noContent, refreshedTokens);
       return noContent;
+    }
+
+    const contentType = upstream.headers.get('content-type') ?? '';
+    if (!contentType.includes('application/json')) {
+      const bodyBuffer = await upstream.arrayBuffer();
+      const rawResponse = new NextResponse(bodyBuffer, { status: upstream.status });
+      for (const headerName of [
+        'content-type',
+        'content-disposition',
+        'cache-control',
+        'x-content-type-options',
+      ]) {
+        const value = upstream.headers.get(headerName);
+        if (value) {
+          rawResponse.headers.set(headerName, value);
+        }
+      }
+      if (refreshedTokens) {
+        setAuthCookies(rawResponse, refreshedTokens);
+      }
+      return rawResponse;
     }
 
     const payload = (await upstream.json().catch(() => null)) as unknown;

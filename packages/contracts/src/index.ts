@@ -299,3 +299,200 @@ export const CreateRecurringTransactionSchema = z.object({
   endDate: DateOnlySchema.optional(),
 });
 export type CreateRecurringTransactionInput = z.infer<typeof CreateRecurringTransactionSchema>;
+
+// ==========================================
+// Reports & Analytics Schemas (RF-014 / RF-019)
+// ==========================================
+export const MonthlyReportQuerySchema = z.object({
+  month: z.coerce.number().int().min(1).max(12).optional(),
+  year: z.coerce.number().int().min(2000).max(2100).optional(),
+});
+export type MonthlyReportQuery = z.infer<typeof MonthlyReportQuerySchema>;
+
+export const AnnualReportQuerySchema = z.object({
+  year: z.coerce.number().int().min(2000).max(2100).optional(),
+});
+export type AnnualReportQuery = z.infer<typeof AnnualReportQuerySchema>;
+
+export const PeriodComparisonQuerySchema = z
+  .object({
+    fromA: DateOnlySchema,
+    toA: DateOnlySchema,
+    fromB: DateOnlySchema,
+    toB: DateOnlySchema,
+  })
+  .refine((data) => data.fromA <= data.toA, {
+    message: 'A data inicial do período A (fromA) deve ser menor ou igual à data final (toA)',
+    path: ['fromA'],
+  })
+  .refine((data) => data.fromB <= data.toB, {
+    message: 'A data inicial do período B (fromB) deve ser menor ou igual à data final (toB)',
+    path: ['fromB'],
+  });
+export type PeriodComparisonQuery = z.infer<typeof PeriodComparisonQuerySchema>;
+
+export const UpcomingDueQuerySchema = z.object({
+  days: z.coerce.number().int().min(1).max(90).default(30),
+});
+export type UpcomingDueQuery = z.infer<typeof UpcomingDueQuerySchema>;
+
+export const ExportCsvQuerySchema = z
+  .object({
+    from: DateOnlySchema.optional(),
+    to: DateOnlySchema.optional(),
+    accountId: z.string().min(1).optional(),
+    categoryId: z.string().min(1).optional(),
+    type: TransactionTypeSchema.optional(),
+    status: TransactionStatusSchema.optional(),
+    includeTransfers: z
+      .union([z.boolean(), z.enum(['true', 'false'])])
+      .optional()
+      .transform((value) => (value === undefined ? true : value === true || value === 'true')),
+  })
+  .refine((data) => !data.from || !data.to || data.from <= data.to, {
+    message: 'A data inicial (from) deve ser menor ou igual à data final (to)',
+    path: ['from'],
+  });
+export type ExportCsvQuery = z.infer<typeof ExportCsvQuerySchema>;
+
+export const CategoryBreakdownItemSchema = z.object({
+  categoryId: z.string().nullable(),
+  categoryName: z.string(),
+  color: z.string().nullable(),
+  icon: z.string().nullable(),
+  totalCents: z.number().int(),
+  transactionCount: z.number().int(),
+  sharePercent: z.number(),
+});
+export type CategoryBreakdownItem = z.infer<typeof CategoryBreakdownItemSchema>;
+
+export const MonthlyReportResponseSchema = z.object({
+  month: z.number().int().min(1).max(12),
+  year: z.number().int().min(2000).max(2100),
+  from: DateOnlySchema,
+  to: DateOnlySchema,
+  settled: z.object({
+    incomeCents: z.number().int(),
+    expenseCents: z.number().int(),
+    resultCents: z.number().int(),
+    savingsRatePercent: z.number().nullable(),
+  }),
+  pending: z.object({
+    incomeCents: z.number().int(),
+    expenseCents: z.number().int(),
+  }),
+  previousPeriod: z.object({
+    month: z.number().int().min(1).max(12),
+    year: z.number().int().min(2000).max(2100),
+    incomeCents: z.number().int(),
+    expenseCents: z.number().int(),
+    resultCents: z.number().int(),
+  }),
+  comparison: z.object({
+    incomeDeltaCents: z.number().int(),
+    incomeDeltaPercent: z.number().nullable(),
+    expenseDeltaCents: z.number().int(),
+    expenseDeltaPercent: z.number().nullable(),
+    resultDeltaCents: z.number().int(),
+    resultDeltaPercent: z.number().nullable(),
+  }),
+  expensesByCategory: z.array(CategoryBreakdownItemSchema),
+  incomesByCategory: z.array(CategoryBreakdownItemSchema),
+  budgetSummary: z.object({
+    totalBudgetedCents: z.number().int(),
+    totalSpentCents: z.number().int(),
+    okCount: z.number().int(),
+    warningCount: z.number().int(),
+    exceededCount: z.number().int(),
+  }),
+});
+export type MonthlyReportResponse = z.infer<typeof MonthlyReportResponseSchema>;
+
+export const AnnualMonthPointSchema = z.object({
+  month: z.number().int().min(1).max(12),
+  label: z.string(),
+  incomeCents: z.number().int(),
+  expenseCents: z.number().int(),
+  resultCents: z.number().int(),
+  savingsRatePercent: z.number().nullable(),
+});
+export type AnnualMonthPoint = z.infer<typeof AnnualMonthPointSchema>;
+
+export const AnnualReportResponseSchema = z.object({
+  year: z.number().int().min(2000).max(2100),
+  months: z.array(AnnualMonthPointSchema),
+  totals: z.object({
+    incomeCents: z.number().int(),
+    expenseCents: z.number().int(),
+    resultCents: z.number().int(),
+    savingsRatePercent: z.number().nullable(),
+    averageMonthlyIncomeCents: z.number().int(),
+    averageMonthlyExpenseCents: z.number().int(),
+  }),
+  bestMonth: AnnualMonthPointSchema.nullable(),
+  worstMonth: AnnualMonthPointSchema.nullable(),
+  expensesByCategory: z.array(CategoryBreakdownItemSchema),
+  incomesByCategory: z.array(CategoryBreakdownItemSchema),
+});
+export type AnnualReportResponse = z.infer<typeof AnnualReportResponseSchema>;
+
+export const PeriodSummaryMetricsSchema = z.object({
+  from: DateOnlySchema,
+  to: DateOnlySchema,
+  incomeCents: z.number().int(),
+  expenseCents: z.number().int(),
+  resultCents: z.number().int(),
+  transactionCount: z.number().int(),
+});
+export type PeriodSummaryMetrics = z.infer<typeof PeriodSummaryMetricsSchema>;
+
+export const CategoryComparisonItemSchema = z.object({
+  categoryId: z.string().nullable(),
+  categoryName: z.string(),
+  type: TransactionTypeSchema,
+  color: z.string().nullable(),
+  periodACents: z.number().int(),
+  periodBCents: z.number().int(),
+  deltaCents: z.number().int(),
+  deltaPercent: z.number().nullable(),
+});
+export type CategoryComparisonItem = z.infer<typeof CategoryComparisonItemSchema>;
+
+export const PeriodComparisonResponseSchema = z.object({
+  periodA: PeriodSummaryMetricsSchema,
+  periodB: PeriodSummaryMetricsSchema,
+  deltas: z.object({
+    incomeDeltaCents: z.number().int(),
+    incomeDeltaPercent: z.number().nullable(),
+    expenseDeltaCents: z.number().int(),
+    expenseDeltaPercent: z.number().nullable(),
+    resultDeltaCents: z.number().int(),
+    resultDeltaPercent: z.number().nullable(),
+  }),
+  categoryDiffs: z.array(CategoryComparisonItemSchema),
+});
+export type PeriodComparisonResponse = z.infer<typeof PeriodComparisonResponseSchema>;
+
+export const UpcomingDueItemSchema = z.object({
+  source: z.enum(['TRANSACTION', 'RECURRING']),
+  id: z.string(),
+  description: z.string(),
+  type: TransactionTypeSchema,
+  amountCents: z.number().int(),
+  dueDate: DateOnlySchema,
+  accountName: z.string(),
+  categoryName: z.string().nullable(),
+  overdue: z.boolean(),
+  frequency: RecurrenceFrequencySchema.optional(),
+});
+export type UpcomingDueItem = z.infer<typeof UpcomingDueItemSchema>;
+
+export const UpcomingDueResponseSchema = z.object({
+  asOf: DateOnlySchema,
+  days: z.number().int(),
+  overdueCount: z.number().int(),
+  totalExpenseCents: z.number().int(),
+  totalIncomeCents: z.number().int(),
+  items: z.array(UpcomingDueItemSchema),
+});
+export type UpcomingDueResponse = z.infer<typeof UpcomingDueResponseSchema>;

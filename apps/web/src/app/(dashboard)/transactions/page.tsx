@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Trash2 } from 'lucide-react';
+import { Download, Trash2 } from 'lucide-react';
 import { type FormEvent, useMemo, useState } from 'react';
 import {
   Badge,
@@ -18,6 +18,7 @@ import {
   ApiClientError,
   apiFetch,
   type Category,
+  downloadCsvReport,
   type FinancialAccount,
   type PaginatedTransactions,
 } from '@/lib/api-client';
@@ -43,6 +44,8 @@ export default function TransactionsPage() {
   const [occurredOn, setOccurredOn] = useState(todayIsoDate());
   const [description, setDescription] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const accountsQuery = useQuery({
     queryKey: ['accounts'],
@@ -131,6 +134,23 @@ export default function TransactionsPage() {
     });
   };
 
+  const handleExportCsv = async () => {
+    setExportError(null);
+    setExporting(true);
+    try {
+      const params = new URLSearchParams();
+      if (from) params.set('from', from);
+      if (to) params.set('to', to);
+      if (filterType) params.set('type', filterType);
+      if (filterStatus) params.set('status', filterStatus);
+      await downloadCsvReport(params.toString());
+    } catch (err) {
+      setExportError(err instanceof ApiClientError ? err.message : 'Erro ao exportar CSV.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const totalPages = txQuery.data ? Math.max(1, Math.ceil(txQuery.data.total / 15)) : 1;
 
   return (
@@ -138,7 +158,15 @@ export default function TransactionsPage() {
       <SectionHeader
         title="Transações"
         description="Registre receitas e despesas com validação de categoria e filtros por período."
+        action={
+          <Button variant="secondary" disabled={exporting} onClick={() => void handleExportCsv()}>
+            <Download className="h-4 w-4" aria-hidden="true" />
+            {exporting ? 'Exportando...' : 'Exportar CSV'}
+          </Button>
+        }
       />
+
+      {exportError ? <ErrorAlert message={exportError} /> : null}
 
       {/* Formulário de novo lançamento */}
       <Card>

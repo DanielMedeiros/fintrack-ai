@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeftRight,
+  BarChart3,
   CalendarClock,
   LayoutDashboard,
   LogOut,
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { href: '/budgets', label: 'Orçamentos', icon: PieChart },
   { href: '/goals', label: 'Metas', icon: Target },
   { href: '/recurring', label: 'Recorrentes', icon: CalendarClock },
+  { href: '/reports', label: 'Relatórios', icon: BarChart3 },
   { href: '/profile', label: 'Perfil', icon: User },
 ] as const;
 

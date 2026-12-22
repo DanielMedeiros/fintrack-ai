@@ -150,3 +150,182 @@ export interface RecurringTransaction {
   nextRunDate: string;
   isActive: boolean;
 }
+
+export interface CategoryBreakdownItem {
+  categoryId: string | null;
+  categoryName: string;
+  color: string | null;
+  icon: string | null;
+  totalCents: number;
+  transactionCount: number;
+  sharePercent: number;
+}
+
+export interface MonthlyReportResponse {
+  month: number;
+  year: number;
+  from: string;
+  to: string;
+  settled: {
+    incomeCents: number;
+    expenseCents: number;
+    resultCents: number;
+    savingsRatePercent: number | null;
+  };
+  pending: {
+    incomeCents: number;
+    expenseCents: number;
+  };
+  previousPeriod: {
+    month: number;
+    year: number;
+    incomeCents: number;
+    expenseCents: number;
+    resultCents: number;
+  };
+  comparison: {
+    incomeDeltaCents: number;
+    incomeDeltaPercent: number | null;
+    expenseDeltaCents: number;
+    expenseDeltaPercent: number | null;
+    resultDeltaCents: number;
+    resultDeltaPercent: number | null;
+  };
+  expensesByCategory: CategoryBreakdownItem[];
+  incomesByCategory: CategoryBreakdownItem[];
+  budgetSummary: {
+    totalBudgetedCents: number;
+    totalSpentCents: number;
+    okCount: number;
+    warningCount: number;
+    exceededCount: number;
+  };
+}
+
+export interface AnnualMonthPoint {
+  month: number;
+  label: string;
+  incomeCents: number;
+  expenseCents: number;
+  resultCents: number;
+  savingsRatePercent: number | null;
+}
+
+export interface AnnualReportResponse {
+  year: number;
+  months: AnnualMonthPoint[];
+  totals: {
+    incomeCents: number;
+    expenseCents: number;
+    resultCents: number;
+    savingsRatePercent: number | null;
+    averageMonthlyIncomeCents: number;
+    averageMonthlyExpenseCents: number;
+  };
+  bestMonth: AnnualMonthPoint | null;
+  worstMonth: AnnualMonthPoint | null;
+  expensesByCategory: CategoryBreakdownItem[];
+  incomesByCategory: CategoryBreakdownItem[];
+}
+
+export interface PeriodSummaryMetrics {
+  from: string;
+  to: string;
+  incomeCents: number;
+  expenseCents: number;
+  resultCents: number;
+  transactionCount: number;
+}
+
+export interface CategoryComparisonItem {
+  categoryId: string | null;
+  categoryName: string;
+  type: 'INCOME' | 'EXPENSE';
+  color: string | null;
+  periodACents: number;
+  periodBCents: number;
+  deltaCents: number;
+  deltaPercent: number | null;
+}
+
+export interface PeriodComparisonResponse {
+  periodA: PeriodSummaryMetrics;
+  periodB: PeriodSummaryMetrics;
+  deltas: {
+    incomeDeltaCents: number;
+    incomeDeltaPercent: number | null;
+    expenseDeltaCents: number;
+    expenseDeltaPercent: number | null;
+    resultDeltaCents: number;
+    resultDeltaPercent: number | null;
+  };
+  categoryDiffs: CategoryComparisonItem[];
+}
+
+export interface UpcomingDueItem {
+  source: 'TRANSACTION' | 'RECURRING';
+  id: string;
+  description: string;
+  type: 'INCOME' | 'EXPENSE';
+  amountCents: number;
+  dueDate: string;
+  accountName: string;
+  categoryName: string | null;
+  overdue: boolean;
+  frequency?: 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+}
+
+export interface UpcomingDueResponse {
+  asOf: string;
+  days: number;
+  overdueCount: number;
+  totalExpenseCents: number;
+  totalIncomeCents: number;
+  items: UpcomingDueItem[];
+}
+
+function parseFilenameFromDisposition(disposition: string | null, fallback: string): string {
+  if (!disposition) return fallback;
+  const match = /filename="([^"]+)"/.exec(disposition);
+  if (match?.[1]) return match[1];
+  return fallback;
+}
+
+export async function downloadCsvReport(
+  queryString: string,
+  fallbackFilename = 'fintrack-transacoes.csv',
+): Promise<void> {
+  const url = queryString
+    ? `/api/proxy/reports/export/csv?${queryString}`
+    : '/api/proxy/reports/export/csv';
+
+  const res = await fetch(url, {
+    method: 'GET',
+    credentials: 'same-origin',
+  });
+
+  if (!res.ok) {
+    if (res.status === 401 && typeof window !== 'undefined') {
+      window.location.href = '/login';
+    }
+    const errPayload = (await res.json().catch(() => null)) as unknown;
+    throw new ApiClientError(
+      res.status,
+      extractMessage(errPayload, `Erro ao exportar CSV (${res.status})`),
+    );
+  }
+
+  const blob = await res.blob();
+  const filename = parseFilenameFromDisposition(
+    res.headers.get('content-disposition'),
+    fallbackFilename,
+  );
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = objectUrl;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(objectUrl);
+}

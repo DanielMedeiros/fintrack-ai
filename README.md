@@ -9,7 +9,8 @@ Plataforma SaaS de gestão financeira pessoal inteligente. Projeto Full Stack Ty
 - **Fase 2 — Núcleo Financeiro (Backend):** ✅ Concluída (Contas Financeiras, Categorias por usuário com padrões automáticos, Transações `SETTLED`/`PENDING`, resumo do período, cálculo determinístico de saldos em centavos, isolamento multi-tenant via JWT, trilha de auditoria `AuditEvent` e suíte Vitest).
 - **Parte 1 — Identidade & Autenticação:** ✅ Concluída (Cadastro com Argon2id, Login JWT, Refresh Token com rotação e detecção de reuso por `familyId`, Logout, Recuperação/Redefinição de senha anti-enumeração, Rate Limiting e perfil `/api/v1/users/me`).
 - **Parte 2 — Core Financeiro (Avançado):** ✅ Concluída (Transferências pareadas entre contas com soft delete atômico, Orçamentos Mensais com status `OK`/`WARNING`/`EXCEEDED`, Metas Financeiras com aportes e conclusão automática, e Transações Recorrentes com materialização atômica).
-- **Parte 3 — Frontend (`apps/web`):** ✅ Concluída (Next.js 16 App Router, Tailwind CSS 4, TanStack Query, React Hook Form + Zod, BFF seguro com cookies `HttpOnly` e renovação automática de refresh token, telas de Login, Cadastro, Dashboard, Contas + Transferências, Transações, Categorias, Orçamentos, Metas + Aportes, Recorrentes + Materialização e Perfil, além de testes Vitest + Testing Library).
+- **Parte 3 — Frontend (`apps/web`):** ✅ Concluída (Next.js 16 App Router, Tailwind CSS 4, TanStack Query, React Hook Form + Zod, BFF seguro com cookies `HttpOnly` e renovação automática de refresh token, telas de Login, Cadastro, Esqueci/Redefinir senha, Dashboard, Contas + Transferências, Transações, Categorias, Orçamentos, Metas + Aportes, Recorrentes + Materialização, Relatórios + Exportação CSV e Perfil, além de testes Vitest + Testing Library).
+- **Fase 5 — Planejamento e Relatórios:** ✅ Concluída (`ReportsModule` com relatório mensal/anual, comparação de períodos, próximos vencimentos e exportação CSV RFC 4180 com UTF-8 BOM e proteção contra CSV Formula Injection; UI em `/reports`, Dashboard analítico com evolução mensal/categorias/vencimentos, exportação CSV em `/transactions` e testes unitários + E2E).
 
 ## Stack Tecnológica
 
@@ -121,6 +122,12 @@ Todas as rotas abaixo exigem token JWT válido (HS256) e isolam estritamente os 
   - `PATCH /api/v1/recurring-transactions/:id` — Atualiza ou pausa/retoma recorrência.
   - `POST /api/v1/recurring-transactions/:id/materialize` — Gera lançamento em `Transaction`, avança `nextRunDate` preservando fim de mês/bissexto e desativa automaticamente ao ultrapassar `endDate`.
   - `DELETE /api/v1/recurring-transactions/:id` — Desativa recorrência (`204 No Content`).
+- **Relatórios, Analytics e Exportação CSV (`/api/v1/reports`)**
+  - `GET /api/v1/reports/monthly?month=&year=` — Relatório mensal com realizado/pendente, taxa de poupança, comparação vs mês anterior, distribuição por categoria e resumo de orçamentos.
+  - `GET /api/v1/reports/annual?year=` — Relatório anual com evolução dos 12 meses, totais, médias mensais, melhor/pior mês e distribuição anual por categoria.
+  - `GET /api/v1/reports/comparison?fromA=&toA=&fromB=&toB=` — Comparação entre dois períodos com deltas em centavos/percentual e comparativo por categoria.
+  - `GET /api/v1/reports/upcoming?days=30` — Próximos vencimentos unificando transações `PENDING` (incluindo atrasadas) e recorrências ativas.
+  - `GET /api/v1/reports/export/csv` — Exporta transações filtradas em CSV (RFC 4180, UTF-8 BOM, proteção contra CSV Formula Injection, limite de 10.000 linhas e auditoria `report.csv_exported`).
 
 ## Regras de Engenharia e Domínio
 
@@ -144,7 +151,7 @@ pnpm audit
 pnpm --filter @fintrack/api test
 pnpm --filter @fintrack/web test
 
-# Testes E2E contra PostgreSQL real (apps/api — auth, financial-core e advanced-financial-core)
+# Testes E2E contra PostgreSQL real (apps/api — auth, financial-core, advanced-financial-core e reports)
 pnpm --filter @fintrack/api test:e2e
 ```
 

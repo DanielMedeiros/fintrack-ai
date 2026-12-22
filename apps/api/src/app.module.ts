@@ -9,6 +9,7 @@ import { PrismaModule } from './database/prisma.module';
 import { GoalsModule } from './goals/goals.module';
 import { HealthModule } from './health/health.module';
 import { RecurringModule } from './recurring/recurring.module';
+import { ReportsModule } from './reports/reports.module';
 import { TransactionsModule } from './transactions/transactions.module';
 import { UsersModule } from './users/users.module';
 
@@ -40,6 +41,7 @@ import { UsersModule } from './users/users.module';
     BudgetsModule,
     GoalsModule,
     RecurringModule,
+    ReportsModule,
   ],
 })
 export class AppModule {}
